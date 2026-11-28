@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -38,6 +39,15 @@ android {
 }
 
 dependencies {
+    // Firebase BOM (Gestiona versiones compatibles automáticamente) y Firestore
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.firebase.firestore)
+
+    // Cliente HTTP Retrofit y Convertidor JSON (Gson)
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
     val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
