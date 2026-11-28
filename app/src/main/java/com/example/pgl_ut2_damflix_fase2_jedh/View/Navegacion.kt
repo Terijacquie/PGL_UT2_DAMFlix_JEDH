@@ -166,10 +166,6 @@ fun AppDAMFlixMainScreen(viewModel: PeliculaViewModel) {
                         }
                     )
                 }
-                composable(Navegacion.Detalle.path) {
-                    FormularioPelis(viewModel)
-                }
-
                 //2. Prfesor: Detalle con lectura del argumento peliculaId e inyección del ViewModel
                 composable(
                     route = Navegacion.Detalle.path,
