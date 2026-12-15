@@ -39,13 +39,15 @@ class FirestorePeliculaViewModel(
         _peliculaSeleccionada.value = null
     }
 
-    fun crearPelicula(titulo: String, director: String, anio: Int, esVista: Boolean) {
+    fun crearPelicula(titulo: String, director: String, anio: Int, esVista: Boolean, posterUrl: String = "", trailerUrl: String = "") {
         viewModelScope.launch {
             val pelicula = PeliculaCloud(
                 titulo = titulo,
                 director = director,
                 anio = anio,
-                esVista = esVista
+                esVista = esVista,
+                posterUrl = posterUrl,
+                trailerUrl = trailerUrl
             )
             repository.guardarPelicula(pelicula)
         }

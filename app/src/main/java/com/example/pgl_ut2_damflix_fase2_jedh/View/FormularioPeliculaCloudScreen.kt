@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,10 @@ fun FormularioPeliculaCloudScreen(
 ) {
     val peliculaExistente by viewModel.peliculaSeleccionada.collectAsStateWithLifecycle()
     val esModoEdicion = peliculaId.isNotBlank()
+    // Nuevos estados fase 9
+    var postelUrl by remember { mutableStateOf("") }
+    var trailerUrl by remember { mutableStateOf("") }
+    var mostrarCamara by remember { mutableStateOf(false) }
 
     //Cargamos la peli si estamos en modo edicion
     LaunchedEffect(peliculaId) {
@@ -53,6 +58,7 @@ fun FormularioPeliculaCloudScreen(
     var esVista by remember { mutableStateOf(false) }
 
     // Rellenamos los campos cuando Firestore devuelve el documento a editar (pelicula)
+    // Añadimos los nuevos campos de fase 9
     LaunchedEffect(peliculaExistente) {
         peliculaExistente?.let { p ->
             if (esModoEdicion) {
@@ -60,11 +66,63 @@ fun FormularioPeliculaCloudScreen(
                 director = p.director
                 anioTexto = p.anio.toString()
                 esVista = p.esVista
+                postelUrl = p.posterUrl
+                trailerUrl = p.trailerUrl
             }
         }
     }
 
-    val esFormularioValido = titulo.isNotBlank() && director.isNotBlank() && anioTexto.toIntOrNull() != null
+    // P: Bloque visual de carátula + botón de cámara dentro de la Column del formulario
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        CaratulaPeliculaImage(
+            posterUrl = postelUrl,
+            tituloPelicula = titulo.ifBlank { "Nueva" },
+            ancho = 72.dp,
+            alto = 104.dp
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(
+                onClick = { mostrarCamara = !mostrarCamara },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = stringResource(R.string.btn_abrir_camara))
+            }
+        }
+    }
+
+    if (mostrarCamara) {
+        VisorCamaraCapture(
+            onFotoCapturada = { nuevaUri ->
+                postelUrl = nuevaUri
+                mostrarCamara = false
+            },
+            onCancelar = { mostrarCamara = false }
+        )
+    }
+
+    OutlinedTextField(
+        value = trailerUrl,
+        onValueChange = { trailerUrl = it },
+        label = { Text(stringResource(R.string.label_trailer_url)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    /*Notas del profe:  Al pulsar Guardar / Actualizar, pasamos también posterUrl y trailerUrl:
+    * En edición: peliculaExistente!!.copy(..., posterUrl = posterUrl, trailerUrl = trailerUrl)
+    * En creación: viewModel.crearPelicula(titulo, director, anio, esVista, posterUrl, trailerUrl) */
+
+
+    val esFormularioValido =
+        titulo.isNotBlank() && director.isNotBlank() && anioTexto.toIntOrNull() != null
 
     Column(
         modifier = modifier

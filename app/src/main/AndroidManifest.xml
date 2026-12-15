@@ -3,6 +3,12 @@
 
     <!-- Nota del profesor: imprescindible para conectar con Firebase Firestore y servicios REST -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Evita que Google Play bloquee dispositivos sin cámara trasera -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:name=".DAMflixApplication"

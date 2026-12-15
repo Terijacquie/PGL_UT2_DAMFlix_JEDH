@@ -3,11 +3,14 @@ package com.example.pgl_ut2_damflix_fase2_jedh.View
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,7 +43,9 @@ fun DetallePeliculaCloudScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Button(onClick = onVolver) {
             Text(text = stringResource(R.string.btn_volver))
@@ -57,32 +62,54 @@ fun DetallePeliculaCloudScreen(
                 CircularProgressIndicator()
             }
         } else {
+            val p = pelicula!!
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                Column(
+                Row(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = pelicula!!.titulo,
-                        style = MaterialTheme.typography.headlineMedium
+                    // Carátula ampliada renderizada con Coil
+                    CaratulaPeliculaImage(
+                        posterUrl = p.posterUrl,
+                        tituloPelicula = p.titulo,
+                        ancho = 100.dp,
+                        alto = 148.dp
                     )
-                    Text(
-                        text = stringResource(R.string.detalle_director, pelicula!!.director)
-                    )
-                    Text(
-                        text = stringResource(R.string.detalle_anio, pelicula!!.anio)
-                    )
-                    Text(
-                        text = stringResource(
-                            id = if (pelicula!!.esVista) R.string.estado_vista else R.string.estado_pendiente
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = pelicula!!.titulo,
+                            style = MaterialTheme.typography.headlineMedium
                         )
-                    )
+                        Text(
+                            text = stringResource(R.string.detalle_director, pelicula!!.director)
+                        )
+                        Text(
+                            text = stringResource(R.string.detalle_anio, pelicula!!.anio)
+                        )
+                        Text(
+                            text = stringResource(
+                                id = if (pelicula!!.esVista) R.string.estado_vista else R.string.estado_pendiente
+                            )
+                        )
+                    }
                 }
             }
+
+            // Seccion de reproduccion multimedia con Media3 ExoPlayer
+            Text(
+                text = stringResource(R.string.titulo_seccion_trailer),
+                style = MaterialTheme.typography.titleMedium
+            )
+            ReproductorTrailerView(
+                trailerUrl = p.trailerUrl
+            )
         }
     }
 }
-
